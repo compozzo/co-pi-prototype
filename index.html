@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>코피 Co-Pi · Phase 1 시제품</title>
+<meta name="description" content="코피(Co-Pi) Phase 1 웹 시제품 — 안전 음성 안내·30초 코너 예습, 랩 단위 성장 리캡, 드라이빙 캘린더·사진 일기">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0d10'/%3E%3Cpath d='M8 22c0-6 4-12 8-12s8 6 8 12' stroke='%23c8f250' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='22' r='2.6' fill='%23c8f250'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4.5 17.5c0-5 3.3-10 7.5-10s7.5 5 7.5 10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.5" r="2" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong>CO·PI</strong>
+        <em>스포츠 드라이빙 코파일럿</em>
+      </span>
+    </div>
+    <div class="topbar-right">
+      <button class="phase-chip" id="phaseChip" type="button">Phase 1 · 무료</button>
+      <button class="vehicle-chip" id="vehicleChip" type="button" aria-haspopup="dialog">
+        <span class="vehicle-dot" aria-hidden="true"></span>
+        <span id="vehicleChipLabel">M340i</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="bike-banner" id="bikeBanner" hidden>
+    <strong>바이크 모드</strong>
+    <span>바이크 물리 심차는 미지원 — 맵 제작 후 자동차 심차로 코스를 익힐 수 있어요.</span>
+    <button type="button" id="bikeBannerMore">자세히</button>
+  </div>
+
+  <main class="main" id="main">
+    <section class="screen is-active" id="screen-course" data-screen="course" aria-label="코스"></section>
+    <section class="screen" id="screen-drive" data-screen="drive" aria-label="주행"></section>
+    <section class="screen" id="screen-recap" data-screen="recap" aria-label="리캡"></section>
+    <section class="screen" id="screen-calendar" data-screen="calendar" aria-label="캘린더·일기"></section>
+  </main>
+
+  <nav class="tabbar" aria-label="주요 화면">
+    <button type="button" class="tab is-active" data-tab="course">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4.5M6 5h9.5l-1.6 3.4L15.5 12H6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>코스</span>
+    </button>
+    <button type="button" class="tab" data-tab="drive">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M12 9.6V4M10 13.3l-4 2.6M14 13.3l4 2.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      <span>주행</span>
+    </button>
+    <button type="button" class="tab" data-tab="recap">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M9.5 19V5M15 19v-7M20.5 19V8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <span>리캡</span>
+    </button>
+    <button type="button" class="tab" data-tab="calendar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      <span>캘린더·일기</span>
+    </button>
+  </nav>
+
+  <div class="scrim" id="scrim" hidden></div>
+
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-scroll" id="sheetBody"></div>
+  </div>
+
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="overlay-head" id="overlayHead"></div>
+    <div class="overlay-body" id="overlayBody"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
