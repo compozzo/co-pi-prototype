@@ -14,6 +14,12 @@
 
 검증용 390px 고정 프레임: `?frame=390`
 
+## 배포
+
+- 라이브: https://compozzo.github.io/co-pi-prototype/
+- GitHub Pages가 `gh-pages` 브랜치(루트)에서 게시됩니다. `main`이 원본이므로 수정 후에는 `git push origin main:gh-pages`로 함께 올려 주세요.
+- 저장소 Settings → Pages에서 Branch를 `main` / `(root)`로 바꾸면 `gh-pages` 없이 `main`만으로 게시할 수 있습니다.
+
 ## 알림
 
 코스·일정·기록·사진은 전부 시제품용 예시 데이터입니다. 실제 공식 일정이나 실측 기록이 아닙니다.
