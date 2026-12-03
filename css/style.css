@@ -488,7 +488,7 @@ html.frame390 .app {
 .cond-row { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
 .cond { font-size: 9.5px; font-weight: 700; color: #b8c4d0; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 999px; padding: 4px 8px; }
 .cond b { color: #eef4fa; font-weight: 700; }
-.cond.add { color: var(--lime); border-color: rgba(201, 242, 80, 0.25); background: var(--lime-soft); cursor: pointer; }
+.cond.add { color: var(--lime); border-color: rgba(201, 242, 80, 0.25); background: var(--lime-soft); cursor: pointer; font-family: inherit; }
 
 .corner-list { margin-top: 4px; }
 .corner-row { padding: 11px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
@@ -503,8 +503,8 @@ html.frame390 .app {
 .cmp-bars { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
 .cmp-bar { display: grid; grid-template-columns: 28px 1fr 44px; align-items: center; gap: 6px; }
 .cmp-bar em { font-style: normal; font-size: 8.5px; color: var(--dim); font-weight: 700; }
-.cmp-bar .track { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.05); overflow: hidden; }
-.cmp-bar .fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, rgba(201, 242, 80, 0.4), rgba(201, 242, 80, 0.85)); }
+.cmp-bar .track { height: 7px; border-radius: 3.5px; background: rgba(255, 255, 255, 0.05); overflow: hidden; }
+.cmp-bar .fill { display: block; height: 100%; border-radius: 3.5px; background: linear-gradient(90deg, rgba(201, 242, 80, 0.55), rgba(201, 242, 80, 0.95)); }
 .cmp-bar.prev .fill { background: rgba(152, 163, 177, 0.45); }
 .cmp-bar b { font-size: 10px; text-align: right; color: #ced8e2; font-weight: 700; font-variant-numeric: tabular-nums; }
 .corner-note { margin-top: 4px; font-size: 9.5px; color: var(--dim); }
@@ -708,6 +708,7 @@ html.frame390 .app {
   transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.28s;
 }
 .overlay.is-open { transform: translateX(0); visibility: visible; }
+.overlay.is-hidden { display: none; }
 .overlay-head {
   flex: 0 0 auto; display: flex; align-items: center; gap: 10px;
   padding: 11px 14px; min-height: 56px;
@@ -760,8 +761,8 @@ html.frame390 .app {
 .pp-cap span { color: var(--dim); }
 
 /* ---------- 지도 공통 ---------- */
-.map-svg .route { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px rgba(201, 242, 80, 0.35)); }
-.map-svg .route-ghost { fill: none; stroke: rgba(255, 255, 255, 0.09); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.map-svg .route { fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(201, 242, 80, 0.3)); }
+.map-svg .route-ghost { fill: none; stroke: rgba(255, 255, 255, 0.06); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 .map-svg .contour { fill: none; stroke: rgba(255, 255, 255, 0.05); stroke-width: 0.5; }
 .map-svg .corner-dot { fill: #0c1015; stroke: rgba(201, 242, 80, 0.7); stroke-width: 1; }
 .map-svg .corner-dot.hard { stroke: rgba(255, 95, 77, 0.8); }

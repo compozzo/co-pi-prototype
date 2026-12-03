@@ -139,6 +139,7 @@ window.COPI = (function () {
   ];
 
   var seedDiary = [
+    { id: 'd-0', date: '2026-12-01', placeId: 'bugak', place: '북악스카이웨이', memo: '일 끝나고 한 랩. 해 질 무렵 노면 온도가 확 떨어졌다. 다음엔 낮에.', photos: 2, tone: 0 },
     { id: 'd-1', date: '2026-11-22', placeId: 'bugak', place: '북악스카이웨이', memo: '새벽 6시, 정상은 안개. 2랩 돌고 내려와 커피 한 잔.', photos: 3, tone: 1 },
     { id: 'd-2', date: '2026-11-15', placeId: 'yumyeong', place: '유명산', memo: '동호회 4명과. 점심은 가평에서. 다음엔 역방향도.', photos: 5, tone: 2 },
     { id: 'd-3', date: '2026-11-08', placeId: 'jungmisan', place: '중미산', memo: '헤어핀만 골라서 4랩. 브레이크 페달이 조금 깊어졌다.', photos: 2, tone: 3 }

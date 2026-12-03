@@ -263,6 +263,8 @@
       '<h2>' + esc(cfg.title) + (cfg.sub ? '<span class="oh-sub">' + esc(cfg.sub) + '</span>' : '') + '</h2>' +
       (cfg.action || '');
     overlayBody.innerHTML = cfg.body || '';
+    overlay.classList.remove('is-hidden');
+    void overlay.offsetWidth;
     overlay.classList.add('is-open');
     overlay.setAttribute('aria-hidden', 'false');
     $('#overlayBack').addEventListener('click', closeOverlay);
@@ -273,8 +275,12 @@
     overlay.classList.remove('is-open');
     overlay.setAttribute('aria-hidden', 'true');
     setTimeout(function () {
-      if (!overlay.classList.contains('is-open')) { overlayBody.innerHTML = ''; overlayHead.innerHTML = ''; }
-    }, 300);
+      if (!overlay.classList.contains('is-open')) {
+        overlayBody.innerHTML = '';
+        overlayHead.innerHTML = '';
+        overlay.classList.add('is-hidden');
+      }
+    }, 320);
   }
 
   function seg(dir, dataAttr) {
@@ -418,10 +424,10 @@
         var ls = lapsFor(cc.id, d);
         var bt = bestOf(ls);
         var stat = ls.length
-          ? (ls.length + '랩 · 최고 ' + fmtTime(bt.sec))
+          ? (ls.length + '랩 · 마지막 ' + fmtTime(ls[ls.length - 1].sec))
           : '기록 없음 · 첫 랩이 기준';
         return (
-          '<button type="button" class="dir-row" data-open-course="' + cc.id + '" data-open-dir="' + d + '">' +
+          '<button type="button" class="dir-row" data-dir="' + d + '" data-open-course="' + cc.id + '" data-open-dir="' + d + '">' +
           '<span class="dir-tag">' + (d === 'A' ? 'A 정방향' : 'A′ 역방향') + '</span>' +
           '<span class="dir-stats">' + stat + '</span>' +
           '<span class="dir-best ' + (bt ? '' : 'empty') + '">' + (bt ? fmtTime(bt.sec) + '<small>최고</small>' : '—') + '</span>' +
@@ -443,6 +449,7 @@
       '<div class="page-head">' +
       '<p class="overline">내 와인딩 코스</p>' +
       '<h1>오늘, 어디로 달릴까</h1>' +
+      '<p class="lead">코스를 고르고 30초 예습한 뒤, 내비로 넘겨 출발하세요.</p>' +
       '</div>' +
 
       '<div class="hero card">' +
@@ -486,7 +493,7 @@
       '<div class="note-box">' +
       'Phase 1은 <b>전부 무료</b>이고 <b>주행 중 광고는 0</b>입니다. 기록은 폰 GPS·IMU로 잴 수 있는 값만 씁니다.' +
       '</div>' +
-      '<div class="note-box plain">같은 도로라도 역방향은 코너·경사·브레이킹 포인트가 달라 A와 A′를 나눠 쌓습니다. 한 번만 탄 방향은 첫 랩을 기준 기록으로 저장해요.</div>';
+      '<div class="note-box plain">같은 도로라도 역방향은 코너·경사·브레이킹 포인트가 달라 A와 A′를 나눠 쌓습니다. 한 번만 탄 방향은 첫 랩을 기준 기록으로 저장해요. <b>이 시제품의 코스·기록은 예시 데이터입니다.</b></div>';
 
     $$('[data-hero-dir]', screenCourse).forEach(function (b) {
       b.addEventListener('click', function () {
@@ -1078,12 +1085,14 @@
     if (sec < 15) sec = 271.7 + Math.round((sec % 9) * 10) / 10;
     var c = courseById(state.courseId) || allCourses()[0];
     var dir = state.dir;
-    var existing = lapsFor(c.id, dir);
+    var laps = lapsFor(c.id, dir);
+    var existing = laps;
+    var now = new Date();
     var lap = {
       id: 'demo-' + Date.now(),
       courseId: c.id,
       dir: dir,
-      at: new Date().toISOString().slice(0, 16),
+      at: now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + 'T' + pad(now.getHours()) + ':' + pad(now.getMinutes()),
       sec: sec,
       temp: 7,
       tire: '윈터',
@@ -1224,7 +1233,7 @@
 
       body +=
         '<div class="card recap-hero">' +
-        '<div class="rh-top"><span class="rh-course">' + esc(c.name) + ' · ' + dirLabel(dir) + '</span><span class="tag">' + lapLabel(last, laps) + ' vs ' + lapLabel(prev, laps) + '</span></div>' +
+        '<div class="rh-top"><span class="rh-course">' + esc(c.name) + ' · ' + dirLabel(dir) + '</span><span class="tag">' + lapLabel(prev, laps) + ' → ' + lapLabel(last, laps) + '</span></div>' +
         '<div class="rh-delta ' + cls + '">' + (delta >= 0 ? '−' : '+') + Math.abs(delta).toFixed(1) + '초<small>' + sign + '</small></div>' +
         '<div class="rh-note">같은 코스·같은 방향의 직전 랩과 비교 · 절대 점수·랭킹 없음</div>' +
         '<div class="lap-strip">' +
@@ -1236,7 +1245,7 @@
         '<span class="cond"><b>' + last.temp + '°C</b></span>' +
         '<span class="cond"><b>' + esc(last.tire) + ' 타이어</b></span>' +
         '<span class="cond">' + esc(c.name) + ' · ' + dirShort(dir) + '</span>' +
-        '<span class="cond add">+ 조건 태그</span>' +
+        '<button type="button" class="cond add" data-cond="' + last.id + '">+ 조건 태그</button>' +
         '</div>' +
         '</div>' +
 
@@ -1257,7 +1266,7 @@
             '</div>';
         }).join('') +
         '</div>' +
-        '<p style="margin:10px 0 0;font-size:10px;color:#6b7684">진입 속도는 폰 GPS·IMU 기반 추정이에요. 기온·타이어가 다르면 실력 변화로 읽지 않도록 태그를 함께 봐 주세요.</p>' +
+        '<p style="margin:10px 0 0;font-size:10px;color:#6b7684">진입 속도는 폰 GPS·IMU 기반 추정이에요. 차이가 큰 5개만 보여 드리고, 기온·타이어가 다르면 실력 변화로 읽지 않도록 태그를 함께 봐 주세요.</p>' +
         '</div>';
     } else if (laps.length === 1) {
       var only = laps[0];
@@ -1330,6 +1339,8 @@
       state.courseId = courseId; state.dir = dir; save(); setTab('drive');
     });
     var reset = $('#recapReset', screenRecap);
+    var condBtn = $('[data-cond]', screenRecap);
+    if (condBtn) condBtn.addEventListener('click', function () { openCondSheet(condBtn.getAttribute('data-cond')); });
     if (reset) reset.addEventListener('click', function () {
       state.laps = D.seedLaps.map(function (l) { return Object.assign({}, l); });
       state.diary = D.seedDiary.map(function (d) { return Object.assign({}, d); });
@@ -1338,6 +1349,49 @@
       renderRecap();
       toast('시제품 기록을 처음 상태로 되돌렸어요');
     });
+  }
+
+  function openCondSheet(lapId) {
+    var lap = null;
+    state.laps.forEach(function (l) { if (l.id === lapId) lap = l; });
+    if (!lap) return;
+    var temps = [2, 7, 12, 18, 24];
+    var tires = ['윈터', '사계절', '여름', '반반'];
+    var pickT = lap.temp, pickTire = lap.tire;
+    function chips(arr, cur, attr, unit) {
+      return arr.map(function (v) {
+        return '<button type="button" class="chip ' + (v === cur ? 'is-on' : '') + '" data-' + attr + '="' + v + '">' + v + (unit || '') + '</button>';
+      }).join('');
+    }
+    openSheet(
+      '<h3 class="sheet-title">조건 태그</h3>' +
+      '<p class="sheet-sub">기온·타이어가 다르면 같은 랩 비교를 실력 변화로 읽지 않도록 태그를 붙여 둡니다.</p>' +
+      '<span class="mini-label">기온</span><div class="chips" id="condTemp" style="margin:0 0 12px;padding:0">' + chips(temps, pickT, 't', '°C') + '</div>' +
+      '<span class="mini-label">타이어</span><div class="chips" id="condTire" style="margin:0 0 16px;padding:0">' + chips(tires, pickTire, 'tire', '') + '</div>' +
+      '<button type="button" class="btn btn-primary btn-block" id="condSave">이 랩에 붙이기</button>',
+      function (root) {
+        $$('[data-t]', root).forEach(function (b) {
+          b.addEventListener('click', function () {
+            pickT = Number(b.getAttribute('data-t'));
+            $$('[data-t]', root).forEach(function (x) { x.classList.toggle('is-on', x === b); });
+          });
+        });
+        $$('[data-tire]', root).forEach(function (b) {
+          b.addEventListener('click', function () {
+            pickTire = b.getAttribute('data-tire');
+            $$('[data-tire]', root).forEach(function (x) { x.classList.toggle('is-on', x === b); });
+          });
+        });
+        $('#condSave', root).addEventListener('click', function () {
+          lap.temp = pickT;
+          lap.tire = pickTire;
+          save();
+          closeSheet();
+          renderRecap();
+          toast('조건 태그를 ' + pickT + '°C · ' + pickTire + ' 타이어로 바꿨어요');
+        });
+      }
+    );
   }
 
   function openRecapTab(courseId, dir) {
@@ -1365,13 +1419,17 @@
     var rnd = function (n) { return (seeded(seed * 13 + n) * 100).toFixed(1); };
     var svg =
       '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">' +
-      '<defs><linearGradient id="sky' + seed + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t[0] + '"/><stop offset="1" stop-color="' + t[1] + '"/></linearGradient></defs>' +
+      '<defs><linearGradient id="sky' + seed + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t[0] + '"/><stop offset="1" stop-color="' + t[1] + '"/></linearGradient>' +
+      '<radialGradient id="sun' + seed + '"><stop offset="0" stop-color="' + t[2] + '" stop-opacity="0.55"/><stop offset="1" stop-color="' + t[2] + '" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="vig' + seed + '" cx="50%" cy="45%" r="70%"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.45"/></radialGradient></defs>' +
       '<rect width="240" height="240" fill="url(#sky' + seed + ')"/>' +
-      '<circle cx="' + rnd(1) + '%" cy="' + rnd(2) + '%" r="16" fill="' + t[2] + '" opacity="0.85"/>' +
-      '<path d="M0 150 L60 ' + rnd(3) + ' L110 140 L170 ' + rnd(4) + ' L240 150 L240 240 L0 240 Z" fill="rgba(0,0,0,0.35)"/>' +
-      '<path d="M0 180 L50 150 L100 172 L150 146 L200 174 L240 160 L240 240 L0 240 Z" fill="rgba(0,0,0,0.5)"/>' +
+      '<circle cx="' + rnd(1) + '%" cy="' + rnd(2) + '%" r="44" fill="url(#sun' + seed + ')"/>' +
+      '<circle cx="' + rnd(1) + '%" cy="' + rnd(2) + '%" r="9" fill="' + t[2] + '" opacity="0.9"/>' +
+      '<path d="M0 150 L60 ' + rnd(3) + ' L110 140 L170 ' + rnd(4) + ' L240 150 L240 240 L0 240 Z" fill="rgba(0,0,0,0.3)"/>' +
+      '<path d="M0 180 L50 150 L100 172 L150 146 L200 174 L240 160 L240 240 L0 240 Z" fill="rgba(0,0,0,0.45)"/>' +
       '<path d="M-20 240 C 60 210, 120 210, 260 240" stroke="rgba(255,255,255,0.22)" stroke-width="14" fill="none"/>' +
       '<path d="M-20 240 C 60 210, 120 210, 260 240" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="8 10" fill="none"/>' +
+      '<rect width="240" height="240" fill="url(#vig' + seed + ')"/>' +
       '</svg>';
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
@@ -1586,12 +1644,12 @@
           grid += '<button type="button" class="slot" id="slotAdd" aria-label="사진 추가">+</button>';
         }
         var locked = Math.max(0, Math.min(8 - picked.length - (picked.length < count ? 1 : 0), 6));
-        for (var i = 0; i < locked; i++) grid += '<span class="slot locked"><span class="lock">🔒</span></span>';
+        for (var i = 0; i < locked; i++) grid += '<span class="slot locked"><span class="lock"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7.5a4 4 0 018 0V10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span></span>';
         el.innerHTML = grid;
         $('#dSlotCount', root).textContent = count > 0 ? (count - picked.length) + '장 남음' : '0장 남음';
         var note = $('#dUploadNote', root);
         if (note) note.innerHTML = count > 0
-          ? '<b>' + count + '장 슬롯이 열려 있어요.</b> 사진을 고르면 장당 200~300KB로 자동 압축됩니다 (시제품은 원본 미리보기).'
+          ? '<b>' + (count - picked.length) + '장 슬롯이 열려 있어요.</b> 사진을 고르면 장당 200~300KB로 자동 압축됩니다 (시제품은 원본 미리보기).'
           : '사진을 올리려면 <b>보상형 광고 1편(30초)</b>이 필요해요. 광고 1편당 20장이 열립니다.';
         var add = $('#slotAdd', root);
         if (add) add.addEventListener('click', function () { $('#dFile', root).click(); });
@@ -1753,6 +1811,11 @@
       var ar = app.getBoundingClientRect();
       var wide = [];
       $$('.app *').forEach(function (el) {
+        var layer = el.closest('.overlay, .sheet');
+        if (layer) {
+          if (layer.classList.contains('overlay') && !layer.classList.contains('is-open')) return;
+          if (layer.classList.contains('sheet') && !layer.classList.contains('is-open')) return;
+        }
         var r = el.getBoundingClientRect();
         if (!r.width || !r.height) return;
         if (r.right > ar.right + 1 || r.left < ar.left - 1) {
